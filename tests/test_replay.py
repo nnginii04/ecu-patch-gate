@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from sim.runner import (
@@ -5,13 +7,34 @@ from sim.runner import (
     parse_candump,
     pulses,
     replay,
+    run_scenario,
+    trace_sha256,
 )
 
+PUBLIC = Path(__file__).resolve().parent.parent / "scenarios" / "public"
 LEFT_ON = b"\x01"
 
 
 def received_at(trace):
     return [row["t_ms"] for row in trace if row["rx"]]
+
+
+@pytest.mark.parametrize("path", sorted(PUBLIC.glob("*.yaml")), ids=lambda path: path.stem)
+def test_same_scenario_gives_same_trace_three_times(path, lib):
+    hashes = set()
+    for _ in range(3):
+        hashes.add(trace_sha256(run_scenario(path, lib)[1]))
+        # 점멸 도중(소등 구간)에 끝나는 재생을 끼워, 이전 상태가 남지 않는지도 본다.
+        replay(lib, [Frame(0, 0x310, LEFT_ON)], step_ms=10, duration_ms=500)
+
+    assert len(hashes) == 1
+
+
+def test_hash_changes_when_trace_changes(lib):
+    on_time = replay(lib, [Frame(0, 0x310, LEFT_ON)], step_ms=10, duration_ms=100)
+    one_step_late = replay(lib, [Frame(10_000, 0x310, LEFT_ON)], step_ms=10, duration_ms=100)
+
+    assert trace_sha256(on_time) != trace_sha256(one_step_late)
 
 
 def test_blink_does_not_drift_when_step_does_not_divide_period(lib):

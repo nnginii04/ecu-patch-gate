@@ -1,6 +1,7 @@
 """가상 시계로 펌웨어를 돌리고 candump 로그를 재생해 트레이스를 만든다."""
 
 import ctypes
+import hashlib
 import json
 import re
 import sys
@@ -94,6 +95,16 @@ def replay(lib: ctypes.CDLL, frames: list[Frame], step_ms: int, duration_ms: int
     return trace
 
 
+def trace_lines(trace: list[dict]) -> list[str]:
+    """트레이스를 JSONL로 바꾼다. 출력과 해시가 같은 글자를 쓴다."""
+    return [json.dumps(row) for row in trace]
+
+
+def trace_sha256(trace: list[dict]) -> str:
+    """두 실행 결과가 같은지 비교할 때 쓰는 트레이스의 지문."""
+    return hashlib.sha256("\n".join(trace_lines(trace)).encode()).hexdigest()
+
+
 def run_scenario(path: Path, lib: ctypes.CDLL) -> tuple[dict, list[dict]]:
     """시나리오 파일을 읽어 실행하고 (시나리오, 트레이스)를 돌려준다."""
     scenario = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -122,5 +133,5 @@ def pulses(trace: list[dict], channel: str) -> list[tuple[int, int | None]]:
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("사용법: python -m sim.runner <시나리오.yaml>")
-    for row in run_scenario(Path(sys.argv[1]), load_library())[1]:
-        print(json.dumps(row))
+    for line in trace_lines(run_scenario(Path(sys.argv[1]), load_library())[1]):
+        print(line)
