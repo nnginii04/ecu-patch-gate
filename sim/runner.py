@@ -86,6 +86,11 @@ def replay(lib: ctypes.CDLL, frames: list[Frame], step_ms: int, duration_ms: int
                 "fault": 0,  # 고장 감지 기능이 생기면 펌웨어에서 읽는다.
             }
         )
+
+    if next_frame < len(frames):
+        # 조용히 버리면 명령이 빠진 채로 테스트가 통과할 수 있다.
+        late = frames[next_frame]
+        raise ValueError(f"재생 시간 안에 넣지 못한 프레임이 있습니다: t={late.t_us} us, {late}")
     return trace
 
 

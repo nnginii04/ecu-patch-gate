@@ -28,6 +28,11 @@ def test_frame_arrives_at_first_step_after_its_timestamp(lib, t_us, expected_ms)
     assert received_at(trace) == [expected_ms]
 
 
+def test_frame_outside_duration_is_an_error(lib):
+    with pytest.raises(ValueError, match="재생 시간 안에"):
+        replay(lib, [Frame(100_000, 0x310, LEFT_ON)], step_ms=10, duration_ms=100)
+
+
 def test_too_many_frames_in_one_step_is_an_error(lib):
     with pytest.raises(RuntimeError, match="수신 큐"):
         replay(lib, [Frame(0, 0x310, LEFT_ON)] * 65, step_ms=10, duration_ms=100)
