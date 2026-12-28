@@ -1,6 +1,7 @@
 """가상 시계로 펌웨어를 돌리고 candump 로그를 재생해 트레이스를 만든다."""
 
 import ctypes
+import hashlib
 import json
 import re
 import sys
@@ -86,7 +87,22 @@ def replay(lib: ctypes.CDLL, frames: list[Frame], step_ms: int, duration_ms: int
                 "fault": 0,  # 고장 감지 기능이 생기면 펌웨어에서 읽는다.
             }
         )
+
+    if next_frame < len(frames):
+        # 조용히 버리면 명령이 빠진 채로 테스트가 통과할 수 있다.
+        late = frames[next_frame]
+        raise ValueError(f"재생 시간 안에 넣지 못한 프레임이 있습니다: t={late.t_us} us, {late}")
     return trace
+
+
+def trace_lines(trace: list[dict]) -> list[str]:
+    """트레이스를 JSONL로 바꾼다. 출력과 해시가 같은 글자를 쓴다."""
+    return [json.dumps(row) for row in trace]
+
+
+def trace_sha256(trace: list[dict]) -> str:
+    """두 실행 결과가 같은지 비교할 때 쓰는 트레이스의 지문."""
+    return hashlib.sha256("\n".join(trace_lines(trace)).encode()).hexdigest()
 
 
 def run_scenario(path: Path, lib: ctypes.CDLL) -> tuple[dict, list[dict]]:
@@ -117,5 +133,5 @@ def pulses(trace: list[dict], channel: str) -> list[tuple[int, int | None]]:
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("사용법: python -m sim.runner <시나리오.yaml>")
-    for row in run_scenario(Path(sys.argv[1]), load_library())[1]:
-        print(json.dumps(row))
+    for line in trace_lines(run_scenario(Path(sys.argv[1]), load_library())[1]):
+        print(line)
