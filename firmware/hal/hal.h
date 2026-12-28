@@ -13,6 +13,7 @@ typedef struct {
 
 typedef enum {
     HAL_PWM_TURN_LEFT = 0,
+    HAL_PWM_TURN_RIGHT,
     HAL_PWM_LOW_BEAM,
     HAL_PWM_COUNT
 } hal_pwm_channel_t;
