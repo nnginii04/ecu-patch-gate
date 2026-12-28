@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ecugate proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "kind", "target_reqs", "rationale", "diff"],
+  "properties": {
+    "task_id": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["patch", "calib"]},
+    "target_reqs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^REQ-[A-Z]+-[0-9]{2}$"}
+    },
+    "rationale": {"type": "string", "minLength": 1},
+    "diff": {"type": "string", "minLength": 1}
+  }
+}

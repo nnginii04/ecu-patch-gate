@@ -1,0 +1,10 @@
+id: SCN-TS-001
+reqs: [REQ-TS-01]
+log: ts_left_2s.log
+step_ms: 10
+duration_ms: 2000
+faults: []
+expect:
+  - signal: pwm.turn_left
+    rising_edges: {min: 3, max: 3}
+    on_time_ms: {min: 320, max: 340}
