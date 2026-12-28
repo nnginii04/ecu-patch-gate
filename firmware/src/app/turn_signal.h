@@ -11,7 +11,10 @@ typedef enum {
 } turn_signal_state_t;
 
 void turn_signal_init(void);
-void turn_signal_step(bool left_request, uint32_t now_ms);
+/* 비상등이 좌우 요청보다 우선한다. 비상등 없이 좌우가 함께 들어오면
+ * 모순된 입력으로 보고 끈다. */
+void turn_signal_step(bool left_request, bool right_request, bool hazard_request,
+                      uint32_t now_ms);
 turn_signal_state_t turn_signal_state(void);
 
 #endif

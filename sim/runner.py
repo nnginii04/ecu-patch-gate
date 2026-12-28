@@ -12,7 +12,7 @@ import yaml
 LIB_PATH = Path(__file__).resolve().parent.parent / "build" / "libecu.so"
 
 # firmware/hal/hal.h 의 hal_pwm_channel_t 순서
-PWM_CHANNELS = {"turn_left": 0, "low_beam": 1}
+PWM_CHANNELS = {"turn_left": 0, "turn_right": 1, "low_beam": 2}
 # firmware/src/app/turn_signal.h 의 turn_signal_state_t 순서
 TURN_STATES = ("TS_IDLE", "TS_ON", "TS_OFF")
 
