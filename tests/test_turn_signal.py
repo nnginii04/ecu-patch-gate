@@ -2,14 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from sim.runner import Frame, load_library, pulses, replay, run_scenario
+from sim.runner import Frame, pulses, replay, run_scenario
 
 PUBLIC = Path(__file__).resolve().parent.parent / "scenarios" / "public"
-
-
-@pytest.fixture(scope="session")
-def lib():
-    return load_library()
 
 
 def test_left_turn_signal_blinks_three_times(lib):
